@@ -1,66 +1,97 @@
-const $circle = document.querySelector('#circle')
-const $score = document.querySelector('#score')
+const SETTINGS_KEY = 'launcherSettings'
 
-function start() {
-    setScore(getScore())
-    setItem()
-}
+const settingsPanel = document.querySelector('#settingsPanel')
+const openSettingsBtn = document.querySelector('#openSettings')
+const closeSettingsBtn = document.querySelector('#closeSettings')
+const saveSettingsBtn = document.querySelector('#saveSettings')
+const gamePathInput = document.querySelector('#gamePath')
+const versionInput = document.querySelector('#launcherVersion')
+const settingsStatus = document.querySelector('#settingsStatus')
+const serverSelect = document.querySelector('#serverSelect')
+const serverTitle = document.querySelector('#selectedServerTitle')
+const playBtn = document.querySelector('#playBtn')
+const progressFill = document.querySelector('#progressFill')
+const progressPercent = document.querySelector('#progressPercent')
+const progressLabel = document.querySelector('#progressLabel')
 
-function setScore(score) {
-    localStorage.setItem('score', score)
-    $score.textContent = score
-}
-
-function setItem() {
-    if (getScore() >= 100) {
-        $circle.setAttribute('src', './assets/level2.png')
+function readSettings() {
+    const raw = localStorage.getItem(SETTINGS_KEY)
+    if (!raw) {
+        return {
+            gamePath: 'C:\\Games\\GTA San Andreas',
+            version: '1.0.0',
+        }
     }
-    if (getScore() >= 200) {
-        $circle.setAttribute('src', './assets/level3.png')
+
+    try {
+        return JSON.parse(raw)
+    } catch {
+        return {
+            gamePath: 'C:\\Games\\GTA San Andreas',
+            version: '1.0.0',
+        }
     }
 }
 
-function getScore() {
-    return Number(localStorage.getItem('score')) ?? 0
+function writeSettings(settings) {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
 }
 
-function addOne() {
-    setScore(getScore() + 1)
-    setItem()
+function toggleSettings(show) {
+    settingsPanel.classList.toggle('visible', show)
+    settingsPanel.setAttribute('aria-hidden', String(!show))
 }
 
-$circle.addEventListener('click', (event) => {
-    const rect = $circle.getBoundingClientRect()
+function initSettings() {
+    const settings = readSettings()
+    gamePathInput.value = settings.gamePath ?? ''
+    versionInput.value = settings.version ?? ''
+}
 
-    const offfsetX = event.clientX - rect.left - rect.width / 2
-    const offfsetY = event.clientY - rect.top - rect.height / 2
+function initServer() {
+    serverTitle.textContent = serverSelect.value
+}
 
-    const DEG = 40
+function startFakeUpdate() {
+    progressFill.style.width = '0%'
+    progressPercent.textContent = '0%'
+    progressLabel.textContent = 'Проверка файлов...'
 
-    const tiltX = (offfsetY / rect.height) * DEG
-    const tiltY = (offfsetX / rect.width) * -DEG
+    let value = 0
+    const interval = setInterval(() => {
+        value += 5
+        progressFill.style.width = `${value}%`
+        progressPercent.textContent = `${value}%`
 
-    $circle.style.setProperty('--tiltX', `${tiltX}deg`)
-    $circle.style.setProperty('--tiltY', `${tiltY}deg`)
+        if (value >= 100) {
+            clearInterval(interval)
+            progressLabel.textContent = 'Обновление завершено'
+        }
+    }, 80)
+}
 
+openSettingsBtn.addEventListener('click', () => toggleSettings(true))
+closeSettingsBtn.addEventListener('click', () => toggleSettings(false))
+
+saveSettingsBtn.addEventListener('click', () => {
+    writeSettings({
+        gamePath: gamePathInput.value.trim(),
+        version: versionInput.value.trim(),
+    })
+
+    settingsStatus.textContent = 'Сохранено'
     setTimeout(() => {
-        $circle.style.setProperty('--tiltX', `0deg`)
-        $circle.style.setProperty('--tiltY', `0deg`)
-    }, 300)
-
-    const plusOne = document.createElement('div')
-    plusOne.classList.add('plus-one')
-    plusOne.textContent = '+1'
-    plusOne.style.left = `${event.clientX - rect.left}px`
-    plusOne.style.top = `${event.clientY - rect.top}px`
-
-    $circle.parentElement.appendChild(plusOne)
-
-    addOne()
-
-    setTimeout(() => {
-        plusOne.remove()
-    }, 2000)
+        settingsStatus.textContent = ''
+    }, 1200)
 })
 
-start()
+serverSelect.addEventListener('change', () => {
+    serverTitle.textContent = serverSelect.value
+})
+
+playBtn.addEventListener('click', () => {
+    startFakeUpdate()
+})
+
+initSettings()
+initServer()

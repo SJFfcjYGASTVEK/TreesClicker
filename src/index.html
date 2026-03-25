@@ -1,23 +1,87 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Clicker</title>
+    <title>Hama Launcher | GTA SA</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-    <div class="game">
-        <div class="header">
-            <img src="./assets/coin.png" alt="coin">
-            <h2 class="score" id="score">42</h2>
-        </div>
-        <div class="circle">
-            <img id="circle" src="./assets/level1.png" alt="frog">
-        </div>
+    <div class="launcher">
+        <header class="topbar">
+            <div class="logo">HAMA</div>
+            <div class="window-controls" aria-label="Управление окном">
+                <button class="icon-btn" aria-label="Настройки" id="openSettings">⚙</button>
+                <button class="icon-btn" aria-label="Свернуть">—</button>
+                <button class="icon-btn" aria-label="Закрыть">✕</button>
+            </div>
+        </header>
+
+        <main class="content">
+            <section class="hero">
+                <h1>Hama | Сервер: <span id="selectedServerTitle">01 | DAY (X3)</span></h1>
+                <nav class="menu" aria-label="Навигация">
+                    <button class="chip active">Главная</button>
+                    <a class="chip" href="https://example.com" target="_blank" rel="noreferrer">Сайт</a>
+                    <a class="chip" href="https://discord.com" target="_blank" rel="noreferrer">Дискорд</a>
+                </nav>
+            </section>
+
+            <section class="news">
+                <h2>Новости</h2>
+                <article class="news-card">
+                    <h3>Мы открылись!</h3>
+                    <p>Первая тестовая новость в лаунчере. Следите за обновлениями проекта.</p>
+                </article>
+            </section>
+        </main>
+
+        <footer class="bottom-panel">
+            <div class="progress-panel">
+                <div class="progress-meta">
+                    <strong id="progressPercent">100%</strong>
+                    <span id="progressLabel">Обновление не требуется</span>
+                </div>
+                <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <div class="server-panel">
+                <label for="serverSelect">Сервер</label>
+                <select id="serverSelect">
+                    <option value="01 | DAY (X3)">Первый • 0 / 150</option>
+                    <option value="02 | NIGHT (X2)">Второй • 14 / 150</option>
+                    <option value="03 | HARDCORE">Третий • 73 / 150</option>
+                </select>
+            </div>
+
+            <button class="play-btn" id="playBtn">Играть ></button>
+        </footer>
     </div>
+
+    <aside class="settings" id="settingsPanel" aria-hidden="true">
+        <div class="settings-header">
+            <h2>Настройки</h2>
+            <button class="icon-btn" id="closeSettings" aria-label="Закрыть">✕</button>
+        </div>
+
+        <div class="field">
+            <label for="gamePath">Путь к папке GTA SA</label>
+            <input id="gamePath" type="text" placeholder="C:\\Games\\GTA San Andreas">
+        </div>
+
+        <div class="field">
+            <label for="launcherVersion">Версия лаунчера</label>
+            <input id="launcherVersion" type="text" placeholder="1.0.0">
+        </div>
+
+        <button class="save-btn" id="saveSettings">Сохранить</button>
+        <p class="settings-status" id="settingsStatus"></p>
+    </aside>
+
     <script src="app.js" defer></script>
 </body>
 
